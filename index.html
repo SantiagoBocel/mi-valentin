@@ -3,11 +3,6 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    
-    <meta property="og:title" content="Tengo algo importante que decirte... ❤️">
-    <meta property="og:description" content="Haz clic para abrir tu invitación especial.">
-    <meta property="og:image" content="https://cdn-icons-png.flaticon.com/512/833/833472.png">
-    
     <title>¿Quieres ser mi Valentín?</title>
     <style>
         body {
@@ -17,36 +12,52 @@
             height: 100vh;
             margin: 0;
             background-color: #ffebee;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-family: 'Segoe UI', sans-serif;
             overflow: hidden;
             text-align: center;
         }
 
+        .falling-elements {
+            position: fixed;
+            top: -10%;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .element {
+            position: absolute;
+            animation: fall linear infinite;
+        }
+
+        @keyframes fall {
+            to { transform: translateY(110vh) rotate(360deg); }
+        }
+
         .container {
-            background: white;
+            background: rgba(255, 255, 255, 0.9);
             padding: 3rem;
             border-radius: 30px;
             box-shadow: 0 15px 35px rgba(0,0,0,0.1);
             max-width: 85%;
             z-index: 1;
+            backdrop-filter: blur(5px);
         }
 
-        /* Corazón animado en CSS (No necesita imágenes externas) */
         .heart {
             background-color: #f44336;
             display: inline-block;
             height: 50px;
-            margin: 0 10px;
+            margin-bottom: 50px;
             position: relative;
-            top: 0;
             transform: rotate(-45deg);
             width: 50px;
             animation: pulse 1.2s infinite;
-            margin-bottom: 50px;
         }
 
-        .heart:before,
-        .heart:after {
+        .heart:before, .heart:after {
             background-color: #f44336;
             border-radius: 50%;
             content: "";
@@ -55,15 +66,8 @@
             width: 50px;
         }
 
-        .heart:before {
-            top: -25px;
-            left: 0;
-        }
-
-        .heart:after {
-            left: 25px;
-            top: 0;
-        }
+        .heart:before { top: -25px; left: 0; }
+        .heart:after { left: 25px; top: 0; }
 
         @keyframes pulse {
             0% { transform: rotate(-45deg) scale(1); }
@@ -71,72 +75,84 @@
             100% { transform: rotate(-45deg) scale(1); }
         }
 
-        h1 {
-            color: #d32f2f;
-            font-size: 1.6rem;
-            margin-bottom: 2.5rem;
-            line-height: 1.4;
-        }
+        h1 { color: #d32f2f; font-size: 1.6rem; margin-bottom: 2.5rem; }
 
-        .buttons {
+        /* AJUSTE CLAVE: Contenedor para que los botones estén alineados */
+        .buttons-wrapper {
             display: flex;
             justify-content: center;
+            align-items: center;
             gap: 20px;
-            position: relative;
-            height: 60px;
+            min-height: 60px;
         }
 
         button {
-            padding: 15px 35px;
+            padding: 15px 30px;
             font-size: 1.2rem;
             border: none;
             border-radius: 50px;
             cursor: pointer;
             font-weight: bold;
-            transition: all 0.3s ease;
+            transition: transform 0.2s;
         }
 
-        #siBtn {
-            background-color: #4caf50;
-            color: white;
-            box-shadow: 0 4px 15px rgba(76, 175, 80, 0.3);
-        }
-
-        #noBtn {
-            background-color: #f44336;
-            color: white;
-            position: absolute;
+        #siBtn { background-color: #4caf50; color: white; }
+        
+        #noBtn { 
+            background-color: #f44336; 
+            color: white; 
+            /* Quitamos la posición absoluta inicial */
+            position: relative; 
             z-index: 10;
-            box-shadow: 0 4px 15px rgba(244, 67, 54, 0.3);
         }
     </style>
 </head>
 <body>
 
+    <div class="falling-elements" id="fallingContainer"></div>
+
     <div class="container">
         <div class="heart"></div>
         <h1>¿Quieres ser mi Valentín? ❤️</h1>
-        <div class="buttons">
+        <div class="buttons-wrapper">
             <button id="siBtn" onclick="aceptar()">¡SÍ!</button>
             <button id="noBtn" onmouseover="moverBoton()" onclick="moverBoton()">No</button>
         </div>
     </div>
 
     <script>
+        // Lluvia de flores
+        const container = document.getElementById('fallingContainer');
+        const elements = ['🌸', '❤️', '🌹', '✨'];
+
+        function createFallingElement() {
+            const el = document.createElement('div');
+            el.classList.add('element');
+            el.innerText = elements[Math.floor(Math.random() * elements.length)];
+            el.style.left = Math.random() * 100 + 'vw';
+            el.style.animationDuration = (Math.random() * 3 + 2) + 's';
+            el.style.fontSize = (Math.random() * 20 + 15) + 'px';
+            container.appendChild(el);
+            setTimeout(() => el.remove(), 5000);
+        }
+        setInterval(createFallingElement, 300);
+
+        // Función corregida para mover el botón
         function moverBoton() {
             const btn = document.getElementById('noBtn');
-            // Calculamos posiciones seguras para que el botón no se salga de la pantalla
+            
+            // Al primer intento de tocarlo, cambiamos a fixed para que pueda volar por toda la pantalla
+            btn.style.position = 'fixed';
+            
             const x = Math.random() * (window.innerWidth - btn.offsetWidth - 20);
             const y = Math.random() * (window.innerHeight - btn.offsetHeight - 20);
             
             btn.style.left = x + 'px';
             btn.style.top = y + 'px';
-            btn.style.position = 'fixed';
         }
 
         function aceptar() {
-            // Personaliza este mensaje para tu novia
-            alert('¡SABÍA QUE DIRÍAS QUE SÍ! 😍\n\nPrepárate para el mejor 14 de febrero. ❤️');
+            alert('¡SABÍA QUE DIRÍAS QUE SÍ! 😍\n\nPrepárate para un día especial. ❤️');
         }
     </script>
 </body>
